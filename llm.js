@@ -4,6 +4,9 @@
 export async function chat(messages, { json = false, timeoutMs = 20000 } = {}) {
   const body = { model: process.env.LLM_MODEL, messages };
   if (json) body.response_format = { type: "json_object" };
+  // EXAONE thinks at "max" effort by default and often takes more than 20 s.
+  // Only sent when set, because other providers may reject the field.
+  if (process.env.LLM_REASONING_EFFORT) body.reasoning_effort = process.env.LLM_REASONING_EFFORT;
 
   const res = await fetch(`${process.env.LLM_BASE_URL}/chat/completions`, {
     method: "POST",
